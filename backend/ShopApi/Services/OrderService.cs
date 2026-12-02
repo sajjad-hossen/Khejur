@@ -37,7 +37,7 @@ public class OrderService(AppDbContext db, IEnumerable<IPaymentProcessor> proces
         {
             var v = variants.FirstOrDefault(x => x.Id == variantId);
             if (v is null || !products.TryGetValue(v.ProductId, out var p) || !p.IsActive) throw new DomainException("An item in your cart is no longer available.");
-            if (qty is < 1 or > 100) throw new DomainException("Invalid quantity.");
+            if (qty is < 1 or > 1000) throw new DomainException("Invalid quantity.");
             if (!v.IsInStock || v.StockQuantity < qty) throw new DomainException($"{p.Name} ({v.Label}) is out of stock or has limited stock.");
             v.StockQuantity -= qty;
             order.Items.Add(new OrderItem { ProductId = p.Id, VariantId = v.Id, ProductName = p.Name, VariantLabel = v.Label, UnitPrice = v.EffectivePrice, Quantity = qty });

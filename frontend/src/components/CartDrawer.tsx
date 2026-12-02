@@ -6,7 +6,8 @@ export function QtyPicker({ qty, onChange, max }: { qty: number; onChange: (n: n
   return (
     <div className="inline-flex items-center overflow-hidden rounded-lg border border-stone-300">
       <button type="button" className="h-8 w-8 hover:bg-stone-100" onClick={() => onChange(qty - 1)} disabled={qty <= 1} aria-label="Decrease">−</button>
-      <span className="w-8 text-center text-sm font-semibold">{qty}</span>
+      <input type="number" min={1} max={max} value={qty} aria-label="Quantity" className="w-14 border-x border-stone-300 py-1 text-center text-sm font-semibold outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+        onChange={e => { const n = Math.floor(Number(e.target.value)); if (n >= 1) onChange(max !== undefined ? Math.min(n, max) : n) }} />
       <button type="button" className="h-8 w-8 hover:bg-stone-100" onClick={() => onChange(qty + 1)} disabled={max !== undefined && qty >= max} aria-label="Increase">+</button>
     </div>
   )

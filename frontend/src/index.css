@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Hind Siliguri", system-ui, sans-serif;
+  --color-brand-50: #fff7ed;
+  --color-brand-100: #ffedd5;
+  --color-brand-500: #ea580c;
+  --color-brand-600: #c2410c;
+  --color-leaf-50: #f0fdf4;
+  --color-leaf-600: #15803d;
+  --color-leaf-700: #166534;
+  --color-page: #fafaf9;
+}
+
+body { background: var(--color-page); color: #1c1917; font-family: var(--font-sans); }
+
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer; }
+@utility btn-primary { @apply btn bg-brand-500 text-white hover:bg-brand-600; }
+@utility btn-green { @apply btn bg-leaf-600 text-white hover:bg-leaf-700; }
+@utility btn-outline { @apply btn border border-brand-500 text-brand-500 hover:bg-brand-50; }
+@utility btn-ghost { @apply btn border border-stone-300 text-stone-700 hover:bg-stone-100; }
+@utility btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+@utility input { @apply w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
+@utility label { @apply mb-1 block text-xs font-semibold text-stone-600; }
+@utility card { @apply rounded-xl border border-stone-200 bg-white; }
+@utility badge { @apply inline-block rounded-full px-2 py-0.5 text-xs font-semibold; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }

@@ -1,0 +1,7 @@
+bin/
+obj/
+node_modules/
+dist/
+.env
+backend/ShopApi/wwwroot/uploads/*
+!backend/ShopApi/wwwroot/uploads/.gitkeep

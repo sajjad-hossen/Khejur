@@ -5,3 +5,9 @@ dist/
 .env
 backend/ShopApi/wwwroot/uploads/*
 !backend/ShopApi/wwwroot/uploads/.gitkeep
+appsettings.Local.json
+.env.app
+# Android signing key - never commit
+*.jks
+*.keystore
+keystore.properties

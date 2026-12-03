@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../lib/auth'
 import { api } from '../lib/api'
 import { lineTotal, orderItems, useCart, useStore } from '../lib/store'
 import type { Order } from '../lib/types'
@@ -42,10 +43,12 @@ export default function Checkout() {
   const { settings, money } = useStore()
   const nav = useNavigate()
   const methods = [settings.bkashEnabled && 'bkash', settings.codEnabled && 'cod'].filter(Boolean) as string[]
-  const [f, setF] = useState({ customerName: '', phone: '', address: '', note: '', deliveryArea: 'InsideDhaka', paymentMethod: methods[0] ?? '', senderNumber: '', transactionId: '' })
+  const [f, setF] = useState({ customerName: '', phone: '', email: '', address: '', note: '', deliveryArea: 'InsideDhaka', paymentMethod: methods[0] ?? '', senderNumber: '', transactionId: '' })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const set = (k: string, v: string) => setF(x => ({ ...x, [k]: v }))
+  const { customer } = useAuth()
+  useEffect(() => { if (customer) setF(x => ({ ...x, customerName: x.customerName || customer.name, phone: x.phone || customer.phone, email: x.email || customer.email })) }, [customer])
 
   const free = settings.freeDeliveryAbove > 0 && subtotal >= settings.freeDeliveryAbove
   const delivery = free ? 0 : f.deliveryArea === 'InsideDhaka' ? settings.deliveryInsideDhaka : settings.deliveryOutsideDhaka
@@ -77,6 +80,7 @@ export default function Checkout() {
             <div><label className="label">Full Name *</label><input required className="input" value={f.customerName} onChange={e => set('customerName', e.target.value)} placeholder="আপনার নাম" /></div>
             <div><label className="label">Phone Number *</label><input required inputMode="numeric" maxLength={11} className="input" value={f.phone} onChange={e => set('phone', e.target.value.replace(/\D/g, ''))} placeholder="01XXXXXXXXX" /></div>
           </div>
+          <div><label className="label">Email (optional, for order updates / অর্ডার আপডেটের জন্য)</label><input type="email" autoComplete="email" className="input" value={f.email} onChange={e => set('email', e.target.value)} placeholder="you@example.com" /></div>
           <div>
             <label className="label">Delivery Area *</label>
             <div className="grid grid-cols-2 gap-3">

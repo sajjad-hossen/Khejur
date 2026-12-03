@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +12,8 @@ using ShopApi.Interfaces;
 using ShopApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
+// private settings for this machine (SMTP password etc.), git-ignored
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 var cfg = builder.Configuration;
 
 builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(cfg.GetConnectionString("Default")));
@@ -25,6 +29,14 @@ builder.Services.AddScoped<IPaymentProcessor, CodProcessor>();   // add e.g. Bka
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddSingleton<TokenService>();
 builder.Services.AddSingleton<WhatsAppNotifier>();
+builder.Services.AddSingleton<Mailer>();
+builder.Services.AddRateLimiter(o =>
+{
+    // login / register / password reset: 10 requests per minute per IP
+    o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    o.OnRejected = async (c, ct) => { c.HttpContext.Response.StatusCode = 429; await c.HttpContext.Response.WriteAsJsonAsync(new { message = "Too many attempts. Please wait a minute and try again." }, ct); };
+});
 
 var jwtKey = cfg["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32) throw new InvalidOperationException("Jwt:Key must be set (min 32 chars).");
@@ -61,6 +73,7 @@ app.UseStaticFiles();   // serves wwwroot/uploads
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.MapGet("/health", () => "ok");
 

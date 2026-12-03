@@ -2,6 +2,7 @@ import { kgTiers } from '../lib/kg'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, img, qs } from '../lib/api'
+import { useAuth } from '../lib/auth'
 import { useCart, useStore } from '../lib/store'
 import type { Paged, Product } from '../lib/types'
 import CartDrawer from './CartDrawer'
@@ -52,6 +53,7 @@ function SearchBox() {
 export default function Layout() {
   const { settings, categories, money } = useStore()
   const cart = useCart()
+  const { customer } = useAuth()
   const loc = useLocation()
   const [sp] = useSearchParams()
   useEffect(() => { window.scrollTo(0, 0) }, [loc.pathname])
@@ -81,7 +83,8 @@ export default function Layout() {
               : <span className="text-xl font-bold text-brand-500">{settings.storeName}</span>}
           </Link>
           <div className="hidden flex-1 md:block md:max-w-xl md:mx-auto"><SearchBox /></div>
-          <button onClick={() => cart.setOpen(true)} className="btn-primary ml-auto !rounded-full" aria-label="Open cart">
+          <Link to={customer ? '/account' : '/login'} className="btn-ghost ml-auto max-w-[130px] truncate !rounded-full">👤 {customer ? customer.name.split(' ')[0] : 'Login'}</Link>
+          <button onClick={() => cart.setOpen(true)} className="btn-primary !rounded-full" aria-label="Open cart">
             🛒 <span className="hidden sm:inline">Cart</span>
             <span className="rounded-full bg-white px-1.5 text-xs font-bold text-brand-500">{cart.count}</span>
             <span className="hidden sm:inline">{money(cart.subtotal)}</span>

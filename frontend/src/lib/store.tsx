@@ -47,6 +47,7 @@ export interface CartLine {
 interface CartCtx {
   lines: CartLine[]; count: number; subtotal: number; open: boolean; setOpen: (v: boolean) => void
   add: (p: Product, variantId: number, qty?: number) => void
+  notify: (name: string) => void // short "added to cart" message
   setQty: (variantId: number, qty: number) => void
   remove: (variantId: number) => void; clear: () => void
 }
@@ -59,10 +60,13 @@ export const useCart = () => useContext(CartContext)!
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => { try { return JSON.parse(localStorage.getItem('cart') ?? '[]') } catch { return [] } })
   const [open, setOpen] = useState(false)
+  const [toast, setToast] = useState<{ name: string } | null>(null)
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2500); return () => clearTimeout(t) }, [toast])
   useEffect(() => { localStorage.setItem('cart', JSON.stringify(lines)) }, [lines])
 
   const value: CartCtx = {
     lines, open, setOpen,
+    notify: name => setToast({ name }),
     count: lines.reduce((a, l) => a + (l.tiers ? 1 : l.qty), 0),
     subtotal: lines.reduce((a, l) => a + lineTotal(l), 0),
     add: (p, variantId, qty = 1) => {
@@ -88,5 +92,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     remove: id => setLines(ls => ls.filter(l => l.variantId !== id)),
     clear: () => setLines([]),
   }
-  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+  return (
+    <CartContext.Provider value={value}>
+      {children}
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-[60] flex justify-center px-4">
+        {toast && <div className="rounded-lg bg-leaf-700 px-4 py-3 text-sm font-medium text-white shadow-lg">✓ {toast.name} added to cart</div>}
+      </div>
+    </CartContext.Provider>
+  )
 }

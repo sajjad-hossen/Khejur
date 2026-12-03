@@ -11,7 +11,7 @@ namespace ShopApi.Controllers.Admin;
 [ApiController, Route("api/admin")]
 public class AuthController(AppDbContext db, TokenService tokens) : ControllerBase
 {
-    [HttpPost("login")]
+    [HttpPost("login"), Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
     public async Task<IActionResult> Login(LoginRequest r)
     {
         var u = await db.AdminUsers.FirstOrDefaultAsync(x => x.Username == r.Username);

@@ -6,6 +6,7 @@ import ProductPage from './pages/ProductPage'
 import Checkout from './pages/Checkout'
 import { OrderSuccess, TrackOrder } from './pages/OrderPages'
 import { Contact, PrivacyPolicy, RefundPolicy, ReturnPolicy } from './pages/InfoPages'
+import { Account, ForgotPassword, Login, Register, ResetPassword } from './pages/AccountPages'
 import AdminLayout from './admin/AdminLayout'
 import { Banners, Categories, Dashboard, HomeSections, Orders, Products, SettingsPage } from './admin/Pages'
 
@@ -23,6 +24,11 @@ export default function App() {
         <Route path="return-policy" element={<ReturnPolicy />} />
         <Route path="refund-policy" element={<RefundPolicy />} />
         <Route path="privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="login" element={<Login />} />
+        <Route path="register" element={<Register />} />
+        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="reset-password" element={<ResetPassword />} />
+        <Route path="account" element={<Account />} />
         <Route path="*" element={<div className="py-24 text-center text-stone-500">Page not found.</div>} />
       </Route>
       <Route path="admin" element={<AdminLayout />}>

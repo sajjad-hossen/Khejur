@@ -38,6 +38,23 @@ Uses Meta's WhatsApp Cloud API. It stays off until the first three values are se
 
 Failures are logged as warnings and never block an order.
 
+## Email (order updates and password reset)
+Customers who give an email are told when an order is placed, when bKash payment is approved, and when it is delivered.
+Set `Smtp__Host`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, optionally `Smtp__From`, and `FrontendUrl`, then restart the API.
+Without SMTP, emails are only written to the API log (localhost only).
+
+## Android app (Play Store)
+The app is the storefront wrapped with Capacitor (`frontend/android`). It needs the API live on HTTPS.
+
+1. Install Android Studio (includes the Android SDK).
+2. `cd frontend`, copy `.env.app.example` to `.env.app`, set your live API address.
+3. Add `https://localhost` to the live server's `AllowedOrigins` (that is the app's origin).
+4. `npm install && npm run app:sync && npm run app:open`
+5. In Android Studio: run on a phone to test, then Build > Generate Signed App Bundle (`.aab`). Back up the signing key; never commit it.
+
+Change `appId` (`com.khejurbazar.app`) before adding the first release: it cannot change after publishing.
+After any website change, run `npm run app:sync` and release a new version (raise `versionCode` in `android/app/build.gradle`).
+
 ## Structure
 ```
 backend/ShopApi

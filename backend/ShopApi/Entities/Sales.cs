@@ -8,8 +8,10 @@ public class Order
 {
     public int Id { get; set; }
     public string OrderNumber { get; set; } = "";
+    public int? CustomerId { get; set; }              // set when ordered while signed in
     public string CustomerName { get; set; } = "";
     public string Phone { get; set; } = "";
+    public string? CustomerEmail { get; set; }       // optional; receives order updates
     public DeliveryArea DeliveryArea { get; set; }
     public string Address { get; set; } = "";
     public string? Note { get; set; }

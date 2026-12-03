@@ -21,7 +21,7 @@ public record PagedResult<T>(List<T> Items, int Total, int Page, int PageSize);
 public record OrderItemInput(int VariantId, int Quantity);
 
 public record PlaceOrderRequest(string CustomerName, string Phone, DeliveryArea DeliveryArea, string Address, string? Note,
-    string PaymentMethod, string? SenderNumber, string? TransactionId, List<OrderItemInput> Items);
+    string PaymentMethod, string? SenderNumber, string? TransactionId, List<OrderItemInput> Items, string? Email = null);
 
 public record ResubmitPaymentRequest(string OrderNumber, string Phone, string SenderNumber, string TransactionId);
 
@@ -39,6 +39,13 @@ public record OrderDto(int Id, string OrderNumber, string CustomerName, string P
             o.Items.Select(i => new OrderItemDto(i.ProductName, i.VariantLabel, i.UnitPrice, i.Quantity)).ToList());
     }
 }
+
+// ---- Customer accounts ----
+public record RegisterRequest(string Name, string Phone, string Email, string Password);
+public record CustomerLoginRequest(string Identifier, string Password);
+public record ForgotPasswordRequest(string Email);
+public record ResetPasswordRequest(string Token, string Password);
+public record CustomerDto(string Name, string Phone, string Email);
 
 // ---- Admin ----
 public record LoginRequest(string Username, string Password);

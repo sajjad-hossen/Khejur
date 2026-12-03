@@ -72,7 +72,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <div><QtyPicker qty={qty} onChange={n => setKg(Math.max(1, n))} max={Math.max(1, v.stock)} /></div>
         </>}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
-          <button disabled={!inStock} onClick={() => { cart.add(product, buyId, qty); cart.setOpen(true) }} className="btn-outline !px-2 !py-2 text-xs">Add to Cart</button>
+          <button disabled={!inStock} onClick={() => { cart.add(product, buyId, qty); cart.notify(product.name) }} className="btn-outline !px-2 !py-2 text-xs">Add to Cart</button>
           <button disabled={!inStock} onClick={() => { cart.add(product, buyId, qty); nav('/checkout') }} className="btn-primary !px-2 !py-2 text-xs">Order Now</button>
         </div>
       </div>

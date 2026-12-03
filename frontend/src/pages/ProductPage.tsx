@@ -47,7 +47,7 @@ export default function ProductPage() {
             <div><div className="label">Quantity</div><QtyPicker qty={qty} onChange={setQty} max={Math.max(1, v.stock)} /></div>
           </>}
           <div className="grid grid-cols-2 gap-3">
-            <button disabled={!inStock} className="btn-outline !py-3" onClick={() => { cart.add(p, buyId, qty); cart.setOpen(true) }}>Add to Cart</button>
+            <button disabled={!inStock} className="btn-outline !py-3" onClick={() => { cart.add(p, buyId, qty); cart.notify(p.name) }}>Add to Cart</button>
             <button disabled={!inStock} className="btn-primary !py-3" onClick={() => { cart.add(p, buyId, qty); nav('/checkout') }}>Order Now</button>
           </div>
           {p.origin && <div className="rounded-lg bg-leaf-50 p-3 text-sm text-leaf-700">🌿 <b>Origin / Quality:</b> {p.origin}</div>}

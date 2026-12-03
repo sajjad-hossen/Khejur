@@ -7,16 +7,20 @@ using ShopApi.Interfaces;
 
 namespace ShopApi.Services;
 
-public class OrderService(AppDbContext db, IEnumerable<IPaymentProcessor> processors)
+public class OrderService(AppDbContext db, IEnumerable<IPaymentProcessor> processors, Mailer mailer)
 {
     private IQueryable<Order> Full => db.Orders.Include(o => o.Items).Include(o => o.Payments);
 
-    public async Task<OrderDto> PlaceAsync(PlaceOrderRequest r, CancellationToken ct)
+    public async Task<OrderDto> PlaceAsync(PlaceOrderRequest r, int? customerId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(r.CustomerName)) throw new DomainException("Name is required.");
         if (!Validation.BdPhone().IsMatch(r.Phone?.Trim() ?? "")) throw new DomainException("Enter a valid phone number (01XXXXXXXXX).");
         if (string.IsNullOrWhiteSpace(r.Address)) throw new DomainException("Address is required.");
         if (r.Items is not { Count: > 0 }) throw new DomainException("Your cart is empty.");
+
+        var email = r.Email?.Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(email)) email = null;
+        else if (!System.Net.Mail.MailAddress.TryCreate(email, out var parsed) || parsed.Address != email) throw new DomainException("Enter a valid email address.");
 
         var s = await db.StoreSettings.AsNoTracking().FirstAsync(ct);
         var proc = processors.FirstOrDefault(p => p.Method == r.PaymentMethod?.ToLowerInvariant())
@@ -29,7 +33,7 @@ public class OrderService(AppDbContext db, IEnumerable<IPaymentProcessor> proces
         var order = new Order
         {
             OrderNumber = Guid.NewGuid().ToString("N"), // temporary, replaced after we know the Id
-            CustomerName = r.CustomerName.Trim(), Phone = r.Phone!.Trim(), Address = r.Address.Trim(),
+            CustomerId = customerId, CustomerEmail = email, CustomerName = r.CustomerName.Trim(), Phone = r.Phone!.Trim(), Address = r.Address.Trim(),
             Note = r.Note?.Trim(), DeliveryArea = r.DeliveryArea, PaymentMethod = proc.Method,
         };
 
@@ -64,6 +68,7 @@ public class OrderService(AppDbContext db, IEnumerable<IPaymentProcessor> proces
         {
             throw new DomainException("This TrxID has already been submitted. Please check it and try again.");
         }
+        mailer.OrderPlaced(order, s.StoreName);
         return OrderDto.From(order);
     }
 
@@ -100,6 +105,7 @@ public class OrderService(AppDbContext db, IEnumerable<IPaymentProcessor> proces
         o.PaymentStatus = PaymentStatus.Paid;
         if (o.OrderStatus == OrderStatus.Pending) o.OrderStatus = OrderStatus.Confirmed;
         await db.SaveChangesAsync(ct);
+        mailer.PaymentReceived(o, await StoreName(ct));
         return OrderDto.From(o);
     }
 
@@ -131,10 +137,14 @@ public class OrderService(AppDbContext db, IEnumerable<IPaymentProcessor> proces
             o.PaymentStatus = PaymentStatus.Paid;
             foreach (var p in o.Payments) p.Status = PaymentStatus.Paid;
         }
+        var justDelivered = status == OrderStatus.Delivered && o.OrderStatus != OrderStatus.Delivered;
         o.OrderStatus = status;
         await db.SaveChangesAsync(ct);
+        if (justDelivered) mailer.Delivered(o, await StoreName(ct));
         return OrderDto.From(o);
     }
+
+    private Task<string> StoreName(CancellationToken ct) => db.StoreSettings.Select(x => x.StoreName).FirstAsync(ct);
 
     private static bool IsUniqueViolation(DbUpdateException ex) => ex.InnerException is PostgresException { SqlState: "23505" };
 }

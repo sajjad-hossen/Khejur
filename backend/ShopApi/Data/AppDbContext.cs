@@ -16,6 +16,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
 
+    public DbSet<Customer> Customers => Set<Customer>();
+
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.Entity<Category>().HasIndex(x => x.Slug).IsUnique();
@@ -55,6 +57,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
              .IsUnique()
              .HasFilter("\"TransactionId\" IS NOT NULL AND \"Status\" <> 'Rejected'");
         });
+
+        b.Entity<Customer>(e => { e.HasIndex(x => x.Phone).IsUnique(); e.HasIndex(x => x.Email).IsUnique(); });
+        b.Entity<Order>().HasIndex(x => x.CustomerId);
 
         b.Entity<AdminUser>().HasIndex(x => x.Username).IsUnique();
     }

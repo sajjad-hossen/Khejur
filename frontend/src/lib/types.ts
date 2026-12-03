@@ -3,6 +3,7 @@ export interface Settings {
   footerAbout?: string; address?: string; currencySymbol: string
   bkashEnabled: boolean; bkashNumber?: string; bkashAccountType: string; codEnabled: boolean
   deliveryInsideDhaka: number; deliveryOutsideDhaka: number; freeDeliveryAbove: number; lowStockThreshold: number
+  contactText?: string; returnPolicy?: string; refundPolicy?: string; privacyPolicy?: string
 }
 export interface Category { id: number; name: string; slug: string; icon?: string; imageUrl?: string; sortOrder: number; isActive: boolean; showInNav: boolean }
 export interface Variant { id: number; label: string; price: number; discountPrice?: number | null; effectivePrice: number; stock: number; inStock: boolean }

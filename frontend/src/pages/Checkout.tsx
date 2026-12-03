@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
-import { useCart, useStore } from '../lib/store'
+import { lineTotal, orderItems, useCart, useStore } from '../lib/store'
 import type { Order } from '../lib/types'
 
 export function CopyButton({ text }: { text: string }) {
@@ -62,7 +62,7 @@ export default function Checkout() {
     }
     setBusy(true)
     try {
-      const order = await api.post<Order>('/orders', { ...f, items: lines.map(l => ({ variantId: l.variantId, quantity: l.qty })) })
+      const order = await api.post<Order>('/orders', { ...f, items: lines.flatMap(orderItems) })
       clear(); setOpen(false)
       nav(`/order-success/${order.orderNumber}`, { state: { order } })
     } catch (ex) { setErr((ex as Error).message) } finally { setBusy(false) }
@@ -113,7 +113,7 @@ export default function Checkout() {
       <aside className="card h-fit space-y-3 p-4 lg:sticky lg:top-36">
         <h2 className="text-lg font-bold">Order Summary</h2>
         <div className="max-h-60 space-y-2 overflow-y-auto">
-          {lines.map(l => <div key={l.variantId} className="flex justify-between gap-2 text-sm"><span>{l.name} <span className="text-stone-500">({l.variantLabel}) × {l.qty}</span></span><span className="font-medium">{money(l.price * l.qty)}</span></div>)}
+          {lines.map(l => <div key={l.variantId} className="flex justify-between gap-2 text-sm"><span>{l.name} <span className="text-stone-500">({l.tiers ? `${l.qty} kg` : `${l.variantLabel} × ${l.qty}`})</span></span><span className="font-medium">{money(lineTotal(l))}</span></div>)}
         </div>
         <div className="space-y-1 border-t pt-3 text-sm">
           <div className="flex justify-between"><span>Subtotal</span><span>{money(subtotal)}</span></div>

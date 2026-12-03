@@ -28,6 +28,16 @@ Default admin: **admin / Admin@12345** (change via `Admin__Username` / `Admin__P
 Deploy notes: `npm run build` → serve `frontend/dist` as a static site with an SPA fallback to `index.html`.
 Uploaded images are saved in `backend/ShopApi/wwwroot/uploads` — mount a persistent volume there.
 
+## WhatsApp alerts for new orders
+Uses Meta's WhatsApp Cloud API. It stays off until the first three values are set (use environment variables; do not commit the token).
+
+1. In Meta for Developers create an app, add WhatsApp, and get a permanent access token and the Phone Number ID.
+2. In WhatsApp Manager create a **Utility** template named `new_order` (language `en`) and wait for approval. Body:
+   `New order {{1}} from {{2}} ({{3}}). Items: {{4}}. Total: {{5}} Tk. Payment: {{6}}. Please check the admin panel.`
+3. Set `WhatsApp__Token`, `WhatsApp__PhoneNumberId`, `WhatsApp__To` (country code, digits only, e.g. `8801XXXXXXXXX`; comma separated for several) and restart the API.
+
+Failures are logged as warnings and never block an order.
+
 ## Structure
 ```
 backend/ShopApi

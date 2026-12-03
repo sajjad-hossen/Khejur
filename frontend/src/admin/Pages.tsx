@@ -204,6 +204,10 @@ export function SettingsPage() {
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={v.codEnabled} onChange={e => set('codEnabled', e.target.checked)} /> Enable Cash on Delivery</label></section>
       <section className="card space-y-3 p-4"><h2 className="font-semibold">Delivery & Stock</h2>
         <div className="grid gap-3 sm:grid-cols-2">{text('deliveryInsideDhaka', 'Inside Dhaka charge', 'number')}{text('deliveryOutsideDhaka', 'Outside Dhaka charge', 'number')}{text('freeDeliveryAbove', 'Free delivery above (0 = off)', 'number')}{text('lowStockThreshold', 'Low-stock alert at or below', 'number')}</div></section>
+      <section className="card space-y-3 p-4"><h2 className="font-semibold">Info pages (বাংলা)</h2>
+        <p className="text-xs text-stone-500">Start a line with <b>## </b> for a heading or <b>- </b> for a bullet point.</p>
+        {([['contactText', 'যোগাযোগ (Contact)'], ['returnPolicy', 'পণ্য ফেরত নীতি (Return Policy)'], ['refundPolicy', 'টাকা ফেরত নীতি (Refund Policy)'], ['privacyPolicy', 'গোপনীয়তা নীতি (Privacy Policy)']] as const).map(([k, label]) =>
+          <div key={k}><label className="label">{label}</label><textarea className="input" rows={k === 'contactText' ? 3 : 10} value={v[k] ?? ''} onChange={e => set(k, e.target.value)} /></div>)}</section>
       {msg && <div className="rounded-lg bg-red-50 p-2 text-sm text-red-700">{msg}</div>}
       {ok && <div className="rounded-lg bg-leaf-50 p-2 text-sm text-leaf-700">Saved. The storefront will show changes on next page load.</div>}
       <button className="btn-primary">Save Settings</button>

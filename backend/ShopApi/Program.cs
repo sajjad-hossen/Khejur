@@ -24,6 +24,7 @@ builder.Services.AddScoped<IPaymentProcessor, ManualBkashProcessor>();
 builder.Services.AddScoped<IPaymentProcessor, CodProcessor>();   // add e.g. BkashPgwProcessor here later
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddSingleton<WhatsAppNotifier>();
 
 var jwtKey = cfg["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32) throw new InvalidOperationException("Jwt:Key must be set (min 32 chars).");

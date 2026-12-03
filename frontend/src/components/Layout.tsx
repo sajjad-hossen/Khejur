@@ -1,3 +1,4 @@
+import { kgTiers } from '../lib/kg'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, img, qs } from '../lib/api'
@@ -39,7 +40,7 @@ function SearchBox() {
             <Link key={p.id} to={`/product/${p.slug}`} onClick={() => { setShow(false); setTerm('') }} className="flex items-center gap-3 px-3 py-2 hover:bg-stone-50">
               <div className="h-10 w-10 shrink-0 overflow-hidden rounded-md"><ProductImage product={p} /></div>
               <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{p.name}</div><div className="text-xs text-stone-500">{p.categoryName}</div></div>
-              <div className="text-sm font-semibold text-brand-500">{money(Math.min(...p.variants.map(v => v.effectivePrice)))}</div>
+              <div className="text-sm font-semibold text-brand-500">{money(kgTiers(p)?.[0].price ?? Math.min(...p.variants.map(v => v.effectivePrice)))}</div>
             </Link>
           ))}
         </div>
@@ -120,6 +121,9 @@ export default function Layout() {
             {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="btn-green mt-3">💬 Order on WhatsApp</a>}
           </div>
         </div>
+        <nav className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 gap-y-1 px-4 pb-4 text-sm">
+          {[['/contact', 'যোগাযোগ'], ['/return-policy', 'পণ্য ফেরত নীতি'], ['/refund-policy', 'টাকা ফেরত নীতি'], ['/privacy-policy', 'গোপনীয়তা নীতি']].map(([to, label]) => <Link key={to} to={to} className="hover:text-white">{label}</Link>)}
+        </nav>
         <div className="border-t border-stone-800 py-3 text-center text-xs text-stone-500">© {new Date().getFullYear()} {settings.storeName}. All rights reserved.</div>
       </footer>
       <CartDrawer />

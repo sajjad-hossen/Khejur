@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api } from './api'
+import { kgPlan, kgTiers, maxKg, type KgTier } from './kg'
 import type { Category, Product, Settings } from './types'
 
 // ---------- Store settings + categories ----------
@@ -41,6 +42,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 export interface CartLine {
   variantId: number; productId: number; slug: string; name: string; variantLabel: string
   price: number; imageUrl?: string; qty: number; max: number
+  tiers?: KgTier[] // set for by-the-kg lines: qty is then the weight in kg
 }
 interface CartCtx {
   lines: CartLine[]; count: number; subtotal: number; open: boolean; setOpen: (v: boolean) => void
@@ -48,6 +50,9 @@ interface CartCtx {
   setQty: (variantId: number, qty: number) => void
   remove: (variantId: number) => void; clear: () => void
 }
+export const lineTotal = (l: CartLine) => l.tiers ? kgPlan(l.tiers, l.qty).total : l.qty * l.price
+export const orderItems = (l: CartLine) => l.tiers ? kgPlan(l.tiers, l.qty).items : [{ variantId: l.variantId, quantity: l.qty }]
+
 const CartContext = createContext<CartCtx | null>(null)
 export const useCart = () => useContext(CartContext)!
 
@@ -58,11 +63,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value: CartCtx = {
     lines, open, setOpen,
-    count: lines.reduce((a, l) => a + l.qty, 0),
-    subtotal: lines.reduce((a, l) => a + l.qty * l.price, 0),
+    count: lines.reduce((a, l) => a + (l.tiers ? 1 : l.qty), 0),
+    subtotal: lines.reduce((a, l) => a + lineTotal(l), 0),
     add: (p, variantId, qty = 1) => {
       const v = p.variants.find(x => x.id === variantId)
       if (!v || !v.inStock) return
+      const tiers = kgTiers(p)
+      if (tiers) {
+        const key = tiers[0].variantId, max = maxKg(tiers)
+        setLines(ls => {
+          const ex = ls.find(l => l.variantId === key)
+          const line: CartLine = { variantId: key, productId: p.id, slug: p.slug, name: p.name, variantLabel: 'kg', price: tiers[0].price, imageUrl: p.imageUrl, qty: Math.min((ex?.tiers ? ex.qty : 0) + qty, max), max, tiers }
+          return ex ? ls.map(l => l.variantId === key ? line : l) : [...ls, line]
+        })
+        return
+      }
       setLines(ls => {
         const ex = ls.find(l => l.variantId === variantId)
         if (ex) return ls.map(l => l.variantId === variantId ? { ...l, qty: Math.min(l.qty + qty, v.stock) } : l)

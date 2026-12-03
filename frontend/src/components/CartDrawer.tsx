@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { img } from '../lib/api'
-import { useCart, useStore } from '../lib/store'
+import { useCart, useStore, lineTotal } from '../lib/store'
 
 export function QtyPicker({ qty, onChange, max }: { qty: number; onChange: (n: number) => void; max?: number }) {
   return (
@@ -32,10 +32,10 @@ export default function CartDrawer() {
               </div>
               <div className="min-w-0 flex-1">
                 <Link to={`/product/${l.slug}`} onClick={() => setOpen(false)} className="line-clamp-1 text-sm font-semibold">{l.name}</Link>
-                <div className="text-xs text-stone-500">{l.variantLabel} · {money(l.price)}</div>
+                <div className="text-xs text-stone-500">{l.tiers ? `${l.qty} kg` : `${l.variantLabel} · ${money(l.price)}`}</div>
                 <div className="mt-1 flex items-center justify-between">
                   <QtyPicker qty={l.qty} max={l.max} onChange={n => setQty(l.variantId, n)} />
-                  <span className="text-sm font-bold">{money(l.price * l.qty)}</span>
+                  <span className="text-sm font-bold">{money(lineTotal(l))}</span>
                 </div>
               </div>
               <button onClick={() => remove(l.variantId)} className="self-start text-stone-400 hover:text-red-600" aria-label="Remove">🗑</button>

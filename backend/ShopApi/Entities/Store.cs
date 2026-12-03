@@ -23,6 +23,12 @@ public class StoreSetting
     public decimal DeliveryOutsideDhaka { get; set; } = 120;
     public decimal FreeDeliveryAbove { get; set; }  // 0 = disabled
     public int LowStockThreshold { get; set; } = 5;
+
+    // info pages, editable in admin
+    public string? ContactText { get; set; }
+    public string? ReturnPolicy { get; set; }
+    public string? RefundPolicy { get; set; }
+    public string? PrivacyPolicy { get; set; }
 }
 
 public class AdminUser

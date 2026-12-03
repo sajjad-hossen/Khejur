@@ -5,6 +5,7 @@ import Shop from './pages/Shop'
 import ProductPage from './pages/ProductPage'
 import Checkout from './pages/Checkout'
 import { OrderSuccess, TrackOrder } from './pages/OrderPages'
+import { Contact, PrivacyPolicy, RefundPolicy, ReturnPolicy } from './pages/InfoPages'
 import AdminLayout from './admin/AdminLayout'
 import { Banners, Categories, Dashboard, HomeSections, Orders, Products, SettingsPage } from './admin/Pages'
 
@@ -18,6 +19,10 @@ export default function App() {
         <Route path="checkout" element={<Checkout />} />
         <Route path="order-success/:orderNumber" element={<OrderSuccess />} />
         <Route path="track-order" element={<TrackOrder />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="return-policy" element={<ReturnPolicy />} />
+        <Route path="refund-policy" element={<RefundPolicy />} />
+        <Route path="privacy-policy" element={<PrivacyPolicy />} />
         <Route path="*" element={<div className="py-24 text-center text-stone-500">Page not found.</div>} />
       </Route>
       <Route path="admin" element={<AdminLayout />}>

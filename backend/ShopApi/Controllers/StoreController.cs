@@ -71,10 +71,15 @@ public class StoreController(AppDbContext db) : ControllerBase
 }
 
 [ApiController, Route("api/orders")]
-public class OrdersController(OrderService orders) : ControllerBase
+public class OrdersController(OrderService orders, WhatsAppNotifier whatsApp) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> Place(PlaceOrderRequest r, CancellationToken ct) => Ok(await orders.PlaceAsync(r, ct));
+    public async Task<IActionResult> Place(PlaceOrderRequest r, CancellationToken ct)
+    {
+        var order = await orders.PlaceAsync(r, ct);
+        whatsApp.NewOrder(order);
+        return Ok(order);
+    }
 
     [HttpGet("track")]
     public async Task<IActionResult> Track(string orderNumber, string phone, CancellationToken ct)
